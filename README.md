@@ -1,5 +1,8 @@
 # Urban Studio Starter
 
+> **이 저장소는 선생님 시연용입니다** (대상지: 서울 종로구 원서동 135-99). 수업 2회차 "에이전트에게 첫 요청"의 결과물인 `src/plugins/catchment`(반경 분석)와 시연용 파빌리온 `public/models/wonseo-pavilion.glb`가 들어 있습니다.
+> 학생은 이 저장소가 아니라 템플릿 **https://github.com/opticon-labs/urban-studio-starter** 에서 *Use this template* 로 시작하세요.
+
 국토지리정보원 **수치지도(SHP)** 를 읽어 실제 지형·건물·도로가 서 있는 3D 도시를 웹에 띄우고,
 그 위에 **Rhino로 만든 내 공공시설물(GLB)** 을 올려 보고, 그림자·전/후 비교·카메라 투어로 발표하는 수업용 스타터입니다.
 
