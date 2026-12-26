@@ -1,0 +1,8 @@
+node_modules
+dist
+tmp-data
+.superpowers
+public/data/context.obj
+public/data/context.mtl
+.DS_Store
+*.local

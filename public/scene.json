@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "sample01",
+      "name": "샘플 박스 (지우고 내 모델을 넣으세요)",
+      "file": "models/sample-box.glb",
+      "position": [0, 22.35, 0],
+      "rotationY": 0,
+      "scale": 1,
+      "visible": true
+    }
+  ],
+  "demolished": [],
+  "bookmarks": [],
+  "disabledPlugins": [],
+  "plugins": {}
+}

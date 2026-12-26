@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.shp binary
+*.dbf binary
+*.shx binary
+*.glb binary
+*.bin binary
+*.hdr binary

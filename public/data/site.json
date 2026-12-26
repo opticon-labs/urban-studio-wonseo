@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-25T15:13:16.824Z",
+  "sources": [
+    "(B010)수치지도_37705072_2025_00000618928280"
+  ],
+  "crs": {
+    "wkt": "PROJCS[\"Korea_2000_Central_Belt_2010\",GEOGCS[\"GCS_Korea 2000\",DATUM[\"D_Korea_2000\",SPHEROID[\"GRS_1980\",6378137,298.257222101]],PRIMEM[\"Greenwich\",0],UNIT[\"Degree\",0.017453292519943295]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",38],PARAMETER[\"central_meridian\",127],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",200000],PARAMETER[\"false_northing\",600000],UNIT[\"Meter\",1]]"
+  },
+  "origin": {
+    "E": 203313,
+    "N": 551441,
+    "lat": 37.56249539606408,
+    "lon": 127.03749786497667
+  },
+  "bbox": {
+    "minX": -500,
+    "minY": -500,
+    "maxX": 500,
+    "maxY": 500
+  },
+  "floorHeight": 3.5,
+  "terrain": {
+    "file": "terrain.bin",
+    "originX": -500,
+    "originY": -500,
+    "cols": 501,
+    "rows": 501,
+    "res": 2,
+    "minZ": 13.552618980407715,
+    "maxZ": 35,
+    "flat": false
+  },
+  "layers": {
+    "buildings": "buildings.json",
+    "roads": "roads.json",
+    "water": "water.json",
+    "parcels": "parcels.json",
+    "contours": "contours.json"
+  },
+  "counts": {
+    "buildings": 2411,
+    "roads": 891,
+    "water": 1,
+    "parcels": 0,
+    "contours": 150
+  },
+  "warnings": []
+}

@@ -1,0 +1,18 @@
+import type { ReactNode } from 'react';
+import { Panel } from './Panel';
+
+/** 상단 툴바 + 중앙 캔버스 + 우측 사이드바 */
+export function AppShell({ toolbar, sidebar, children }: { toolbar: ReactNode; sidebar: ReactNode; children: ReactNode }) {
+  return (
+    <div className="h-full flex flex-col bg-slate-100">
+      <header className="h-12 shrink-0 flex items-center gap-3 px-4 bg-white border-b border-slate-200">
+        <h1 className="font-bold text-slate-900 tracking-tight">Urban Studio</h1>
+        <div className="flex-1 flex items-center gap-2">{toolbar}</div>
+      </header>
+      <div className="flex-1 flex min-h-0">
+        <main className="flex-1 relative min-w-0">{children}</main>
+        <Panel>{sidebar}</Panel>
+      </div>
+    </div>
+  );
+}
