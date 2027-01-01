@@ -50,7 +50,7 @@ public/data/            변환 결과(샘플 포함, 커밋됨)   public/models/
 | `npm run export-rhino [-- --data public/data --out 경로.obj]` | Rhino 맥락 OBJ |
 
 변경 후 **항상** `npm run check` 를 돌리고(실패한 줄을 그대로 고칠 것), UI 변경이면 `npm run dev` 로 눈으로 확인하세요.
-CI(`.github/workflows/ci.yml`)는 Windows·macOS 에서 test → import(픽스처) → typecheck → build 를 돌립니다.
+CI(`.github/workflows/ci.yml`)는 Windows·macOS 에서 test → import(픽스처) → typecheck → build → check:site 를 돌립니다.
 
 ## 4. 데이터 계약 (`src/shared/types.ts` 가 원본)
 
@@ -147,7 +147,7 @@ export default definePlugin({ id: 'myplugin', title: '내 플러그인', order: 
 1. `src/plugins/_example` 을 `src/plugins/<id>` 로 복사, `id`·`title`·`order` 수정.
 2. 상태는 `usePluginState`, 데이터는 §5 훅으로만 접근.
 3. 계산 로직은 `src/plugins/<id>/<name>.ts` 로 분리하고 `tests/plugins/<id>.test.ts` 작성.
-4. `npm run typecheck && npm test`, `npm run dev` 로 패널·씬 확인.
+4. `npm run check`, `npm run dev` 로 패널·씬 확인.
 
 ### B. 시뮬레이션 값(숫자)을 패널에 보여주기
 - `useBuildings().features` 로 건물 footprint(`geometry.coordinates`, 로컬 미터 `[x,y]`)·`properties.height` 를 읽습니다.

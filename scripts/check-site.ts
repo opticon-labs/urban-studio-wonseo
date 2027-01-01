@@ -24,13 +24,14 @@ function readJson(p: string): unknown {
 
 const problems: Problem[] = [];
 
-// 1. src/ 스타일·외부 자원
+// 1. src/ 스타일·외부 자원 (+ index.html 의 외부 링크)
 for (const p of walk(join(root, 'src'))) {
   if (!/\.(tsx?|css)$/.test(p)) continue;
   const text = readFileSync(p, 'utf-8');
   problems.push(...checkStyle(rel(p), text));
-  if (!p.endsWith('.css')) problems.push(...checkExternalUrls(rel(p), text));
+  problems.push(...checkExternalUrls(rel(p), text));
 }
+if (existsSync(join(root, 'index.html'))) problems.push(...checkExternalUrls('index.html', readFileSync(join(root, 'index.html'), 'utf-8')));
 
 // 2. 파일 크기
 const sized = [...walk(join(root, 'public', 'models')), ...walk(join(root, 'public', 'data'))].map((p) => ({ file: rel(p), bytes: statSync(p).size }));

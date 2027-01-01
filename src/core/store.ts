@@ -3,7 +3,7 @@
  * 플러그인은 이 스토어를 직접 쓰기보다 src/core/hooks 의 훅을 쓰는 걸 권장.
  */
 import { create } from 'zustand';
-import { parsePresentFlag } from '@/plugins/present/present';
+import { parsePresentFlag } from '@/core/url';
 import type { TerrainGrid } from '@/shared/terrain';
 import {
   emptyScene,

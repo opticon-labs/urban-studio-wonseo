@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   BANNED_WORDS,
+  sanitizePresentation,
   LIMITS,
   emptyPresentation,
   hasEmoji,
@@ -45,6 +46,11 @@ describe('validatePresentation', () => {
     expect(validatePresentation(doc([step({ view: undefined, bookmark: '남측 진입' })]), bookmarks)).toEqual([]);
   });
 
+  test('북마크 목록이 빈 배열이면 참조는 오류, undefined(아직 모름)면 건너뛴다', () => {
+    expect(validatePresentation(doc([step({ view: undefined, bookmark: 'x' })]), [])[0]).toContain('북마크 "x"');
+    expect(validatePresentation(doc([step({ view: undefined, bookmark: 'x' })]), undefined)).toEqual([]);
+  });
+
   test('금지어와 이모지', () => {
     expect(validatePresentation(doc([step({ body: '혁신적인 공간' })]))[0]).toContain('금지어(혁신적)');
     expect(validatePresentation(doc([step({ title: '대상지 ✨' })]))[0]).toContain('이모지');
@@ -65,10 +71,11 @@ describe('validatePresentation', () => {
 });
 
 describe('hasEmoji', () => {
-  test('이모지는 잡고 기호(▶ ◀ ⟳ ×)는 통과', () => {
+  test('기본 이모지 표시 글자는 잡고, 텍스트 기호(▶ ◀ ⟳ × ✓ ⚠ ★)는 통과', () => {
     expect(hasEmoji('좋아요 👍')).toBe(true);
     expect(hasEmoji('✅ 완료')).toBe(true);
-    expect(hasEmoji('▶ 다음 ◀ ⟳ × ▾')).toBe(false);
+    expect(hasEmoji('⭐ ⏰ ✨')).toBe(true);
+    expect(hasEmoji('▶ 다음 ◀ ⟳ × ▾ ✓ ⚠ ★ ☀')).toBe(false);
   });
 });
 
@@ -79,6 +86,21 @@ describe('resolveView', () => {
     expect(resolveView(step({ view: undefined, bookmark: 'bm1' }), bms)).toEqual({ position: [1, 2, 3], target: [0, 0, 0] });
     expect(resolveView(step({ view: undefined, bookmark: '남측 진입' }), bms)).toEqual({ position: [1, 2, 3], target: [0, 0, 0] });
     expect(resolveView(step({ view: undefined, bookmark: 'zzz' }), bms)).toBeNull();
+  });
+});
+
+describe('sanitizePresentation', () => {
+  test('구조가 깨진 문서도 앱이 쓸 수 있는 모양으로 만든다', () => {
+    expect(sanitizePresentation({ version: 1, title: 't', steps: null }).steps).toEqual([]);
+    const s = sanitizePresentation({ version: 1, title: 5, steps: [null, { id: 'a', title: 3, body: null, view: { position: [0, 0] } }, { id: 'b', title: 'b', body: '', view: { position: [1, 2, 3], target: [0, 0, 0] } }] });
+    expect(s.title).toBe('');
+    expect(s.steps).toHaveLength(2);
+    expect(s.steps[0]).toMatchObject({ id: 'a', title: '', body: '' });
+    expect(s.steps[0].view).toBeUndefined();
+    expect(s.steps[1].view).toEqual({ position: [1, 2, 3], target: [0, 0, 0] });
+  });
+  test('객체가 아니면 빈 문서', () => {
+    expect(sanitizePresentation('x')).toEqual({ version: 1, title: '', steps: [] });
   });
 });
 

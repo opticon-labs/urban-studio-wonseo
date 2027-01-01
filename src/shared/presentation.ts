@@ -35,8 +35,8 @@ export const LIMITS = { steps: 12, title: 20, body: 120 } as const;
 /** 빈 형용사·유행어. 화면에서 확인할 수 없는 말은 발표에서 뺀다. */
 export const BANNED_WORDS = ['혁신적', '획기적', '스마트', '시너지', '최적의', '차별화', '미래지향', '다양한', '효율적인', '아름다운'];
 
-/** 실제 이모지 범위(기호 ▶ ◀ ⟳ × ▾ 는 제외) */
-const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+/** 기본이 이모지 표시인 글자(👍 ✅ ⭐ ✨ …). 텍스트 기호(▶ ◀ ⟳ × ✓ ⚠ ★)는 통과. */
+const EMOJI_RE = /\p{Emoji_Presentation}/u;
 
 export function hasEmoji(s: string): boolean {
   return EMOJI_RE.test(s);
@@ -60,9 +60,9 @@ function textProblems(label: string, text: string): string[] {
 
 /**
  * 문서 전체를 검사해 오류 문장 목록을 돌려준다. 빈 배열이면 통과.
- * bookmarks 를 주면 step.bookmark 가 실제로 있는지도 본다.
+ * bookmarks: scene.json 의 북마크. 빈 배열이면 "북마크가 없다"는 뜻이라 참조는 모두 오류, undefined 면 아직 몰라서 건너뛴다.
  */
-export function validatePresentation(doc: unknown, bookmarks: Pick<Bookmark, 'id' | 'name'>[] = []): string[] {
+export function validatePresentation(doc: unknown, bookmarks?: Pick<Bookmark, 'id' | 'name'>[]): string[] {
   if (!doc || typeof doc !== 'object') return ['presentation.json 이 객체가 아닙니다.'];
   const d = doc as Partial<PresentationFile>;
   if (d.version !== 1) return ['presentation.json 의 version 은 1 이어야 합니다.'];
@@ -92,7 +92,7 @@ export function validatePresentation(doc: unknown, bookmarks: Pick<Bookmark, 'id
     const hasBookmark = typeof s.bookmark === 'string' && s.bookmark.length > 0;
     if (!hasView && !hasBookmark) errors.push(`${n}: view 또는 bookmark 가 있어야 합니다. 카메라를 잡고 "현재 뷰로 장 추가"를 누르세요.`);
     if (hasView && !isView(s.view)) errors.push(`${n}: view 는 { position:[x,y,z], target:[x,y,z] } 여야 합니다.`);
-    if (hasBookmark && bookmarks.length > 0 && !bookmarks.some((b) => b.id === s.bookmark || b.name === s.bookmark)) {
+    if (hasBookmark && bookmarks && !bookmarks.some((b) => b.id === s.bookmark || b.name === s.bookmark)) {
       errors.push(`${n}: 북마크 "${s.bookmark}" 가 scene.json 에 없습니다.`);
     }
     if (s.compare !== undefined && s.compare !== 'before' && s.compare !== 'after') errors.push(`${n}: compare 는 "before" 또는 "after" 여야 합니다.`);
@@ -102,6 +102,31 @@ export function validatePresentation(doc: unknown, bookmarks: Pick<Bookmark, 'id
     }
   });
   return errors;
+}
+
+/**
+ * 구조가 깨진 문서(steps 가 배열이 아님, 장이 객체가 아님, view 형식 불량)를 앱이 렌더할 수 있는 모양으로 정제한다.
+ * 규칙 위반(글자 수·금지어)은 고치지 않는다 — 그건 validatePresentation 의 몫.
+ */
+export function sanitizePresentation(doc: unknown): PresentationFile {
+  if (!doc || typeof doc !== 'object') return emptyPresentation();
+  const d = doc as Partial<PresentationFile>;
+  const steps = Array.isArray(d.steps) ? d.steps : [];
+  return {
+    version: 1,
+    title: typeof d.title === 'string' ? d.title : '',
+    steps: steps
+      .filter((s): s is PresentationStep => !!s && typeof s === 'object')
+      .map((s, i) => ({
+        id: typeof s.id === 'string' && s.id ? s.id : `step-${i + 1}`,
+        title: typeof s.title === 'string' ? s.title : '',
+        body: typeof s.body === 'string' ? s.body : '',
+        ...(isView(s.view) ? { view: s.view } : {}),
+        ...(typeof s.bookmark === 'string' && s.bookmark ? { bookmark: s.bookmark } : {}),
+        ...(s.compare === 'before' || s.compare === 'after' ? { compare: s.compare } : {}),
+        ...(s.sun && typeof s.sun === 'object' && typeof s.sun.hour === 'number' && typeof s.sun.date === 'string' ? { sun: { date: s.sun.date, hour: s.sun.hour } } : {}),
+      })),
+  };
 }
 
 /** 장의 카메라 뷰. view 가 없으면 북마크(id 또는 이름)에서 찾고, 없으면 null. */

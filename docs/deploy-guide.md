@@ -61,7 +61,7 @@ Rhino 수정 → GLB 재내보내기 → npm run dev 에서 드롭·배치·저�
 | 빌드는 됐는데 화면이 빈 페이지 | 브라우저 F12 Console 확인. 보통 `public/data/site.json` 이 커밋되지 않은 경우 |
 | 배포에서 모델 섹션에 노란 "불러올 수 없습니다" 안내 | `public/models/*.glb` 가 커밋·푸시됐는지 (`git status`) |
 | `File too large` | GLB 25 MB 초과 → docs/rhino-export.md §5 |
-| GitHub Actions 빨간 X | `npm test` / `npm run typecheck` 를 로컬에서 돌려 같은 오류를 ChatGPT 에게 |
+| GitHub Actions 빨간 X | `npm run check` 를 로컬에서 돌려 같은 오류를 ChatGPT 에게 |
 
 ## 6. (선생님용) 템플릿 저장소 설정
 

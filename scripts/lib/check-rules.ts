@@ -13,6 +13,19 @@ export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const norm = (f: string) => f.replace(/\\/g, '/');
 const isUi = (f: string) => norm(f).startsWith('src/ui/');
 
+// 주석을 공백으로 지운다(줄 수 유지): 블록 주석, HTML 주석, 줄 끝 주석(URL 의 :// 는 제외)
+export function stripComments(content: string): string {
+  const keepLines = (m: string) => m.replace(/[^\n]/g, ' ');
+  return content
+    .replace(/\/\*[\s\S]*?\*\//g, keepLines)
+    .replace(/<!--[\s\S]*?-->/g, keepLines)
+    .replace(/^\s*\*.*$/gm, '') // JSDoc 이어지는 줄(' * …')
+    .replace(/(^|[^:'"`\w])\/\/.*$/gm, (_, pre: string) => pre);
+}
+
+/** 사용을 허용하는 URL(네트워크 요청이 아닌 네임스페이스·로컬) */
+const ALLOWED_URL = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|www\.w3\.org\/)/;
+
 /** 스타일 규칙: 임의 색·그라디언트·애니메이션(src/ui 밖), 이모지, 추가 CSS 파일 */
 export function checkStyle(file: string, content: string): Problem[] {
   const f = norm(file);
@@ -21,7 +34,7 @@ export function checkStyle(file: string, content: string): Problem[] {
     if (f !== 'src/index.css') out.push({ file: f, message: 'CSS 파일을 새로 만들지 마세요. Tailwind 유틸리티와 src/ui 컴포넌트만 씁니다.' });
     return out;
   }
-  content.split('\n').forEach((text, i) => {
+  stripComments(content).split('\n').forEach((text, i) => {
     const line = i + 1;
     if (!isUi(f)) {
       if (/\b(bg|text|border|from|via|to|ring|shadow)-\[#/.test(text)) out.push({ file: f, line, message: '임의 색(bg-[#…])을 쓰지 마세요. slate/blue 같은 기본 팔레트와 src/ui 만.' });
@@ -33,16 +46,14 @@ export function checkStyle(file: string, content: string): Problem[] {
   return out;
 }
 
-/** 외부 자원 규칙: 주석이 아닌 줄의 http(s) URL (localhost 제외) */
+/** 외부 자원 규칙: 주석을 뺀 코드(ts/tsx/css/html)의 http(s) URL. localhost·w3.org 네임스페이스는 허용 */
 export function checkExternalUrls(file: string, content: string): Problem[] {
   const f = norm(file);
   const out: Problem[] = [];
-  content.split('\n').forEach((text, i) => {
-    const t = text.trim();
-    if (t.startsWith('//') || t.startsWith('*') || t.startsWith('/*')) return;
-    const m = t.match(/https?:\/\/[^\s'"`)]+/g);
+  stripComments(content).split('\n').forEach((text, i) => {
+    const m = text.match(/https?:\/\/[^\s'"`)<>]+/g);
     if (!m) return;
-    const external = m.filter((u) => !/^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/.test(u));
+    const external = m.filter((u) => !ALLOWED_URL.test(u));
     if (external.length) out.push({ file: f, line: i + 1, message: `외부 자원을 불러오지 마세요(오프라인 발표·정적 배포): ${external[0]}` });
   });
   return out;

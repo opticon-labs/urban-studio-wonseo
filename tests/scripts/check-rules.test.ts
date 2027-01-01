@@ -16,9 +16,10 @@ describe('checkStyle', () => {
   test('일반 Tailwind 색 클래스(bg-blue-600)는 통과', () => {
     expect(checkStyle('src/plugins/x/index.tsx', `<div className="bg-blue-600 text-slate-700" />`)).toEqual([]);
   });
-  test('이모지는 문제, 기호는 통과', () => {
+  test('이모지는 문제, 기호는 통과, 주석 줄의 bg-[# 는 통과', () => {
     expect(checkStyle('src/plugins/x/index.tsx', `const a = '완료 ✅';\n`)[0].message).toContain('이모지');
-    expect(checkStyle('src/plugins/x/index.tsx', `const a = '▶ 다음 ⟳ ×';`)).toEqual([]);
+    expect(checkStyle('src/plugins/x/index.tsx', `const a = '▶ 다음 ⟳ × ✓';`)).toEqual([]);
+    expect(checkStyle('src/plugins/x/index.tsx', `// 임의 색(bg-[#…]) 금지`)).toEqual([]);
   });
   test('src/index.css 외의 CSS 파일은 문제', () => {
     expect(checkStyle('src/plugins/x/style.css', 'a{}')[0].message).toContain('CSS 파일');
@@ -39,6 +40,23 @@ describe('checkExternalUrls', () => {
     expect(p).toHaveLength(1);
     expect(p[0].line).toBe(3);
     expect(p[0].message).toContain('외부');
+  });
+  test('꼬리 주석·JSX 주석·블록 주석·SVG xmlns 는 통과', () => {
+    const src = [
+      'const a = 1; // https://example.com',
+      '{/* https://example.com */}',
+      '/* 여러 줄',
+      '   https://example.com',
+      '*/',
+      '<svg xmlns="http://www.w3.org/2000/svg" />',
+    ].join('\n');
+    expect(checkExternalUrls('src/plugins/x/index.tsx', src)).toEqual([]);
+  });
+  test('CSS 의 @import url(...) 과 index.html 의 <link> 도 잡는다', () => {
+    expect(checkExternalUrls('src/index.css', "@import url('https://cdn.jsdelivr.net/pretendard.css');")[0].message).toContain('외부');
+    expect(checkExternalUrls('src/index.css', "/* https://example.com */\n@import 'tailwindcss';")).toEqual([]);
+    expect(checkExternalUrls('index.html', '<link href="https://fonts.googleapis.com/css2" rel="stylesheet">')[0].line).toBe(1);
+    expect(checkExternalUrls('index.html', '<!-- https://example.com -->')).toEqual([]);
   });
 });
 

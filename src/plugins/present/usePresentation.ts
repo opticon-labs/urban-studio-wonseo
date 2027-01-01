@@ -4,8 +4,7 @@
  */
 import { useEffect } from 'react';
 import { create } from 'zustand';
-import { emptyPresentation, validatePresentation, type PresentationFile, type PresentationStep } from '@/shared/presentation';
-import { useSceneStore } from '@/core/store';
+import { emptyPresentation, sanitizePresentation, validatePresentation, type PresentationFile, type PresentationStep } from '@/shared/presentation';
 import { applyStepToStore } from './apply';
 import { clampIndex } from './present';
 
@@ -31,12 +30,13 @@ export const usePresentStore = create<PresentState>((set) => ({
   setIndex: (index) => set({ index }),
 }));
 
-let loading: Promise<void> | null = null;
+const loading = new Map<string, Promise<void>>();
 
-/** 한 번만 불러온다. 파일이 없으면 빈 문서, 깨졌으면 loadError 에 이유. */
+/** URL 당 한 번만 불러온다. 파일이 없으면 빈 문서, 깨졌으면 정제한 문서 + loadError 에 이유. */
 export function loadPresentation(url = '/presentation.json'): Promise<void> {
-  if (loading) return loading;
-  loading = (async () => {
+  const cached = loading.get(url);
+  if (cached) return cached;
+  const p = (async () => {
     try {
       const res = await fetch(url);
       // 파일이 없으면 404(배포) 또는 index.html(개발 서버의 SPA 폴백) → 빈 문서로 시작
@@ -44,9 +44,10 @@ export function loadPresentation(url = '/presentation.json'): Promise<void> {
       if (res.status === 404 || (res.ok && !isJson)) { usePresentStore.setState({ loaded: true }); return; }
       if (!res.ok) throw new Error(`${url} 을 불러오지 못했습니다 (${res.status})`);
       const json: unknown = await res.json();
-      const errors = validatePresentation(json, useSceneStore.getState().scene.bookmarks);
+      // 북마크 참조는 scene.json 이 아직 안 왔을 수 있어 여기서는 검사하지 않는다(패널이 실시간으로 검사).
+      const errors = validatePresentation(json, undefined);
       usePresentStore.setState({
-        doc: { ...emptyPresentation(), ...(json as PresentationFile) },
+        doc: sanitizePresentation(json),
         loaded: true,
         loadError: errors.length ? `presentation.json 에 문제가 있습니다:\n${errors.join('\n')}` : null,
       });
@@ -54,7 +55,8 @@ export function loadPresentation(url = '/presentation.json'): Promise<void> {
       usePresentStore.setState({ loaded: true, loadError: e instanceof Error ? e.message : String(e) });
     }
   })();
-  return loading;
+  loading.set(url, p);
+  return p;
 }
 
 /** 장으로 이동: 스토어 index 갱신 + 카메라·전/후·태양 적용 */

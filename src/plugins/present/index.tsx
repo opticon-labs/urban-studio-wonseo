@@ -22,6 +22,7 @@ function setPresentMode(on: boolean) {
   history.replaceState(null, '', withPresentFlag(location.href, on));
   if (on) usePresentStore.setState({ index: null }); // 항상 1장부터
   useSceneStore.getState().setPresenting(on);
+  // 전체화면은 버튼(사용자 제스처)으로 들어올 때만 된다. 브라우저가 Esc 로 전체화면을 풀면 발표도 같이 끝낸다(fullscreenchange).
   if (on && document.fullscreenEnabled && !document.fullscreenElement) void document.documentElement.requestFullscreen().catch(() => {});
   if (!on && document.fullscreenElement) void document.exitFullscreen().catch(() => {});
 }
@@ -36,6 +37,14 @@ function Panel() {
   const [msg, setMsg] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
   const errors = validatePresentation(doc, bookmarks);
+
+  // 편집한 발표를 저장하지 않고 닫으면 경고
+  useEffect(() => {
+    if (!isDev) return;
+    const onUnload = (e: BeforeUnloadEvent) => { if (usePresentStore.getState().dirty) e.preventDefault(); };
+    window.addEventListener('beforeunload', onUnload);
+    return () => window.removeEventListener('beforeunload', onUnload);
+  }, []);
 
   const addStep = () => {
     const step: PresentationStep = {
@@ -106,7 +115,7 @@ function Panel() {
           </li>
         ))}
       </ol>
-      {errors.length > 0 && doc.steps.length > 0 && <pre className="whitespace-pre-wrap rounded border border-amber-300 bg-amber-50 p-1 text-xs text-amber-900">{errors.join('\n')}</pre>}
+      {errors.length > 0 && <pre className="whitespace-pre-wrap rounded border border-amber-300 bg-amber-50 p-1 text-xs text-amber-900">{errors.join('\n')}</pre>}
       {loadError && <pre className="whitespace-pre-wrap rounded border border-amber-300 bg-amber-50 p-1 text-xs text-amber-900">{loadError}</pre>}
       {msg && <p className="text-xs text-slate-500">{msg}</p>}
       <p className="text-xs text-slate-400">발표: 주소 뒤에 <code>?present</code>. ←/→ 이동, 숫자 점프, Esc 종료. 규칙은 docs/presentation-guide.md</p>
@@ -118,13 +127,23 @@ function Panel() {
 function Overlay() {
   const presenting = useSceneStore((s) => s.presenting);
   const site = useSceneStore((s) => s.site);
-  const { doc, index, loaded } = usePresentation();
+  const { doc, index, loaded, loadError } = usePresentation();
   const n = doc.steps.length;
 
-  // 진입 시 1번 장으로(대상지가 로드된 뒤, 애니메이션 없이)
+  // 진입 시 1번 장으로. CameraRig 가 같은 site 변경에 반응해 기본 조망을 놓으므로, 그 효과가 끝난 다음 틱에 적용한다.
   useEffect(() => {
-    if (presenting && loaded && site && n > 0 && usePresentStore.getState().index === null) goToStep(0, 0);
+    if (!(presenting && loaded && site && n > 0 && usePresentStore.getState().index === null)) return;
+    const t = setTimeout(() => { if (useSceneStore.getState().presenting && usePresentStore.getState().index === null) goToStep(0, 0); }, 50);
+    return () => clearTimeout(t);
   }, [presenting, loaded, site, n]);
+
+  // 브라우저가 전체화면을 풀면(Esc 한 번) 발표도 끝낸다 — Esc 를 두 번 누르게 하지 않기
+  useEffect(() => {
+    if (!presenting) return;
+    const onFs = () => { if (!document.fullscreenElement && useSceneStore.getState().presenting) setPresentMode(false); };
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, [presenting]);
 
   useEffect(() => {
     if (!presenting) return;
@@ -157,7 +176,9 @@ function Overlay() {
             <p className="mt-2 text-xs tabular-nums text-slate-400">{(index ?? 0) + 1} / {n}{doc.title ? ` · ${doc.title}` : ''}</p>
           </>
         ) : (
-          <p className="text-sm text-slate-600">{loaded ? '발표 장이 없습니다. 개발 서버의 "발표" 패널에서 장을 추가하세요.' : '불러오는 중…'}</p>
+          <p className="whitespace-pre-wrap text-sm text-slate-600">
+            {!loaded || !site ? '불러오는 중…' : loadError ? loadError : '발표 장이 없습니다. 개발 서버의 "발표" 패널에서 장을 추가하세요.'}
+          </p>
         )}
       </div>
       <div className="pointer-events-auto absolute bottom-6 right-6 flex items-center gap-2 text-xs text-slate-500">

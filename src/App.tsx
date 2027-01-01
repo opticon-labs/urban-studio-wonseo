@@ -16,11 +16,15 @@ import { PluginOverlays } from '@/plugins/PluginOverlays';
 import { ScreenshotBridge } from '@/core/scene/ScreenshotBridge';
 import { loadScene, loadSite } from '@/core/loaders/loadSite';
 import { useSceneStore } from '@/core/store';
+import { plugins } from '@/plugins';
 
 export default function App() {
   const loadError = useSceneStore((s) => s.loadError);
   const site = useSceneStore((s) => s.site);
-  const presenting = useSceneStore((s) => s.presenting);
+  const presentingFlag = useSceneStore((s) => s.presenting);
+  const disabledPlugins = useSceneStore((s) => s.scene.disabledPlugins);
+  // Overlay 를 그릴 켜진 플러그인이 없으면(발표 플러그인을 껐거나 지움) 발표 모드로 들어가지 않는다 — 빠져나올 수 없는 빈 화면 방지
+  const presenting = presentingFlag && plugins.some((p) => p.Overlay && !disabledPlugins.includes(p.id));
 
   useEffect(() => {
     void loadSite();
