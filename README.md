@@ -4,12 +4,12 @@
 > 학생은 이 저장소가 아니라 템플릿 **https://github.com/opticon-labs/urban-studio-starter** 에서 *Use this template* 로 시작하세요.
 
 국토지리정보원 **수치지도(SHP)** 를 읽어 실제 지형·건물·도로가 서 있는 3D 도시를 웹에 띄우고,
-그 위에 **Rhino로 만든 내 공공시설물(GLB)** 을 올려 보고, 그림자·전/후 비교·카메라 투어로 발표하는 수업용 스타터입니다.
+그 위에 **Rhino로 만든 내 공공시설물(GLB)** 을 올려 보고, 그림자·전/후 비교·카메라 투어로 보여 주고, **그 페이지 자체로 발표**(`?present`)하는 수업용 스타터입니다.
 
 - 코드를 몰라도 됩니다. 아래 순서대로 명령어를 따라 치고, 막히면 각 단계의 **"ChatGPT에 이렇게 물어보세요"** 를 그대로 붙여 넣으세요.
 - 기능을 더하고 싶으면 ChatGPT/Codex에게 시키세요. 이 저장소에는 AI가 읽는 설명서([AGENTS.md](AGENTS.md))가 들어 있어 AI가 구조를 바로 이해합니다.
 
-> 2주 일정 기준: 1주차에 ①~⑧까지 끝내고, 2주차는 ⑨ 플러그인과 ⑩ 배포·발표에 씁니다.
+> 2주 일정 기준: 1주차에 ①~⑧까지 끝내고, 2주차는 ⑨ 플러그인, ⑩ 발표 모드, ⑪ 배포에 씁니다. AI에게 시킬 때 쓰는 요청문은 **[docs/prompts.md](docs/prompts.md)** 에 있습니다.
 
 ---
 
@@ -143,11 +143,25 @@ npm run export-rhino
 방법과 예시: **[docs/plugin-guide.md](docs/plugin-guide.md)**
 
 > **ChatGPT(Codex)에 이렇게 시키세요** (저장소 폴더를 열어 준 상태에서)
-> "AGENTS.md 와 docs/plugin-guide.md 를 읽고, `src/plugins/_example` 을 참고해서 **'시설물 반경 300 m 안의 건물 수를 세어 패널에 보여주는'** 플러그인을 `src/plugins/catchment` 에 만들어줘. `npm run typecheck` 와 `npm test` 가 통과해야 해."
+> "AGENTS.md 와 docs/plugin-guide.md 를 읽고, `src/plugins/_example` 을 참고해서 **'시설물 반경 300 m 안의 건물 수를 세어 패널에 보여주는'** 플러그인을 `src/plugins/catchment` 에 만들어줘. 끝나면 `npm run check` 결과를 보여줘."
+> 요청문의 빈칸 틀은 **[docs/prompts.md](docs/prompts.md)** 의 카드 ①.
 
 ---
 
-## ⑩ 배포: 내 URL 만들기
+## ⑩ 발표 모드: 페이지가 곧 발표자료
+
+발표자료를 따로 만들지 않습니다. 내 페이지 주소 뒤에 `?present` 를 붙이면 헤더·사이드바가 사라지고 **장(step)** 이 넘어갑니다. 장마다 카메라·전/후·시각이 저장됩니다.
+
+1. `npm run dev` 화면에서 카메라를 잡고, 전/후·시각을 맞춘 뒤 **발표** 섹션의 **현재 뷰로 장 추가**.
+2. 제목(20자)과 본문(120자)을 씁니다. **장 하나 = 화면에서 보이는 사실 하나**(숫자·전/후·그림자).
+3. **저장** → `public/presentation.json`. 규칙에 어긋나면(금지어·이모지·글자 수) 저장되지 않고 이유가 보입니다.
+4. **발표 시작**(또는 주소에 `?present`). `←/→` 넘기기, 숫자 키 점프, `B` 전/후, `Esc` 종료.
+
+순서 틀과 규칙: **[docs/presentation-guide.md](docs/presentation-guide.md)**. 글을 다듬는 건 AI에게 시켜도 되지만(카드 ②), 카메라는 직접 잡으세요.
+
+---
+
+## ⑪ 배포: 내 URL 만들기
 
 ```bash
 git add -A
@@ -158,11 +172,11 @@ git push
 GitHub에 올라가면 **Cloudflare Pages** 에 저장소를 연결합니다. 설정값은 단 세 개: 빌드 `npm run build`, 출력 `dist`, 환경변수 `NODE_VERSION=22`.
 자세한 순서: **[docs/deploy-guide.md](docs/deploy-guide.md)**
 
-이후에는 `git push` 할 때마다 자동으로 다시 배포됩니다. 발표는 그 URL을 열어서 하면 됩니다.
+이후에는 `git push` 할 때마다 자동으로 다시 배포됩니다. 발표는 그 URL 뒤에 `?present` 를 붙여 열면 됩니다.
 
 ---
 
-## ⑪ 막혔을 때
+## ⑫ 막혔을 때
 
 | 증상 | 확인할 것 |
 |---|---|
@@ -180,10 +194,11 @@ GitHub에 올라가면 **Cloudflare Pages** 에 저장소를 연결합니다. �
 검사 명령 (ChatGPT가 고친 뒤 꼭 돌려 보세요):
 
 ```bash
-npm test            # 자동 테스트
-npm run typecheck   # 타입 검사
+npm run check       # 타입 검사 + 자동 테스트 + 슬롭·배포 규칙 검사 (이 한 줄이면 됩니다)
 npm run build       # 배포 빌드
 ```
+
+`npm run check` 가 빨간 줄을 내면 그 줄을 그대로 ChatGPT에 붙여 넣으세요. 규칙(임의 색·그라디언트·이모지·외부 URL·25 MB·발표 글자 수)은 [AGENTS.md](AGENTS.md) §6 에 있습니다.
 
 > **ChatGPT에 이렇게 물어보세요**
 > "이 저장소(AGENTS.md 첨부)에서 `npm run build` 가 다음 오류로 실패해: (오류). 원인과 고치는 방법을 알려주고, 고친 뒤 `npm test`도 통과하는지 확인해줘."
@@ -196,6 +211,7 @@ npm run build       # 배포 빌드
 public/data/      변환된 대상지 (site.json, buildings.json, terrain.bin …)
 public/models/    내 GLB
 public/scene.json 배치·철거·북마크·플러그인 상태 (저장 버튼이 쓰는 파일)
+public/presentation.json 발표 장 (발표 섹션의 저장 버튼이 쓰는 파일)
 src/plugins/      ← 여기만 만지면 됩니다
 src/core/         3D 씬·편집기 (가능하면 건드리지 않기)
 scripts/          변환기(import-site), Rhino 내보내기(export-rhino)

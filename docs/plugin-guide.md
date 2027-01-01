@@ -33,7 +33,7 @@ export default definePlugin({
 });
 ```
 
-- `Panel` 과 `Scene` 중 하나만 있어도 됩니다.
+- `Panel` 과 `Scene` 중 하나만 있어도 됩니다. 캔버스 위에 HTML 을 겹치려면(범례·HUD) `Overlay` 를 추가합니다(`present` 플러그인 참고).
 - **상태 저장**: `const [state, set] = usePluginState('hello', { radius: 300 })` → `set({ radius: 500 })`. 저장 버튼을 누르면 `scene.json` 에 남고 배포 페이지에서도 그 값으로 뜹니다.
 - **UI 부품**: `@/ui` 의 `Button`, `Slider`, `Toggle`, `Select` 를 쓰면 기존 패널과 같은 모양이 됩니다.
 
@@ -56,6 +56,7 @@ export default definePlugin({
 - `shadow/` — 날짜·시각 슬라이더 → `suncalc` 로 태양 고도·방위 → `setDirection`. **조명을 조작하는 예**.
 - `compare/` — "전/후" 토글 + 단축키 `B`. 전: 내 모델 숨김·철거 건물 복원. **전역 상태를 바꾸는 예**.
 - `tour/` — 카메라 북마크 추가·이름·순서·재생(←/→)·스크린샷. **카메라와 저장 상태를 함께 쓰는 예**.
+- `present/` — 발표 모드. **Overlay 슬롯·키보드·개발 서버 저장(별도 JSON)을 쓰는 예**.
 
 ## 5. ChatGPT/Codex 에게 시키는 법
 
@@ -63,7 +64,9 @@ export default definePlugin({
 
 > "AGENTS.md 와 docs/plugin-guide.md 를 읽어. `src/plugins/_example` 을 참고해서 `src/plugins/catchment` 플러그인을 만들어줘.
 > 기능: 배치된 첫 번째 모델 위치에서 반경 R(슬라이더 50~1000 m, 기본 300) 안에 있는 기존 건물 수와 총 연면적(footprint 면적 × 층수)을 패널에 표시하고, 3D 에는 그 반경 원을 그려줘.
-> 계산은 `catchment.ts` 로 분리하고 `tests/plugins/catchment.test.ts` 를 써. 끝나면 `npm run typecheck && npm test` 결과를 보여줘."
+> 계산은 `catchment.ts` 로 분리하고 `tests/plugins/catchment.test.ts` 를 써. 끝나면 `npm run check` 결과를 보여줘."
+
+요청문의 빈칸 틀(설계 의도 → 화면에 보일 것 → 검사 → 하지 말 것)은 [prompts.md](prompts.md) 에 있습니다.
 
 아이디어:
 - 일조: 특정 지점이 하루 중 몇 시간 그림자에 드는지(여러 시각 샘플링, 레이캐스트)
@@ -75,8 +78,7 @@ export default definePlugin({
 ## 6. 확인
 
 ```bash
-npm run typecheck   # 빨간 글씨 없어야 함
-npm test            # 모두 passed
+npm run check       # typecheck + test + 슬롭 규칙. 빨간 줄 없어야 함
 npm run dev         # 사이드바에 섹션이 나타나고, 저장 → 새로고침 후 값이 유지되는지
 npm run build && npm run preview   # 배포 모드(읽기 전용)에서도 동작하는지
 ```
