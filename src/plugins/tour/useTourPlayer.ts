@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CameraView } from '@/core/store';
 import { useCamera } from '@/core/hooks/useCamera';
+import { useSceneStore } from '@/core/store';
 import type { Bookmark } from '@/shared/types';
 
 export const MOVE_MS = 1500;
@@ -37,6 +38,7 @@ export function useTourPlayer(bookmarks: Bookmark[]) {
     const onKey = (e: KeyboardEvent) => {
       const el = document.activeElement;
       if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return;
+      if (useSceneStore.getState().presenting) return; // 발표 모드에서는 present 플러그인이 ←/→ 를 쓴다
       if (e.key === 'ArrowRight') step(1);
       else if (e.key === 'ArrowLeft') step(-1);
     };

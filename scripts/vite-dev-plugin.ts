@@ -9,8 +9,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import { validatePresentation } from '../src/shared/presentation';
-import type { Bookmark } from '../src/shared/types';
+import { validatePresentation } from '../src/shared/presentation.ts';
+import type { Bookmark } from '../src/shared/types.ts';
 
 export const MAX_MODEL_BYTES = 25 * 1024 * 1024;
 
