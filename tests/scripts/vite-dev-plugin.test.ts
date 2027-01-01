@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from 'vitest';
-import { existsSync, mkdtempSync, readFileSync, rmSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { handleSceneSave, handleModelUpload, safeFileName } from '../../scripts/vite-dev-plugin';
+import { handleSceneSave, handleModelUpload, handlePresentationSave, safeFileName } from '../../scripts/vite-dev-plugin';
 
 const tmps: string[] = [];
 const mk = () => { const d = mkdtempSync(join(tmpdir(), 'ussdev-')); tmps.push(d); return d; };
@@ -59,5 +59,29 @@ describe('handleModelUpload', () => {
     expect(r.status).toBe(200);
     expect(r.file).toBe('models/pavilion.glb');
     expect(existsSync(join(pub, 'models', 'pavilion.glb'))).toBe(true);
+  });
+});
+
+describe('handlePresentationSave', () => {
+  const view = { position: [1, 2, 3], target: [0, 0, 0] };
+  test('검증에 실패하면 400 과 오류 목록', () => {
+    const r = handlePresentationSave(JSON.stringify({ version: 1, title: '', steps: [{ id: 's1', title: '혁신적 공간', body: '', view }] }), mk());
+    expect(r.status).toBe(400);
+    expect(r.message).toContain('금지어');
+  });
+  test('scene.json 의 북마크로 bookmark 참조를 검사한다', () => {
+    const pub = mk();
+    writeFileSync(join(pub, 'scene.json'), JSON.stringify({ version: 1, models: [], demolished: [], bookmarks: [{ id: 'bm1', name: '남측', position: [0, 0, 0], target: [0, 0, 0] }], disabledPlugins: [], plugins: {} }));
+    const ok = handlePresentationSave(JSON.stringify({ version: 1, title: '', steps: [{ id: 's1', title: '대상지', body: '', bookmark: '남측' }] }), pub);
+    expect(ok.status).toBe(200);
+    const bad = handlePresentationSave(JSON.stringify({ version: 1, title: '', steps: [{ id: 's1', title: '대상지', body: '', bookmark: '없음' }] }), pub);
+    expect(bad.status).toBe(400);
+    expect(bad.message).toContain('북마크 "없음"');
+  });
+  test('정상 문서는 public/presentation.json 에 저장', () => {
+    const pub = mk();
+    const doc = { version: 1, title: '원서동', steps: [{ id: 's1', title: '대상지', body: '경사지.', view }] };
+    expect(handlePresentationSave(JSON.stringify(doc), pub).status).toBe(200);
+    expect(JSON.parse(readFileSync(join(pub, 'presentation.json'), 'utf-8'))).toEqual(doc);
   });
 });

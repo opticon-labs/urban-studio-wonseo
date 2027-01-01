@@ -5,6 +5,7 @@
  *     id: 'shadow', title: '그림자·일조', order: 10,
  *     Panel: () => <...>,   // 우측 사이드바 섹션 (선택)
  *     Scene: () => <...>,   // 3D 캔버스 안에 렌더 (선택)
+ *     Overlay: () => <...>, // 캔버스 위 HTML (HUD·범례·발표 카드) (선택)
  *   });
  */
 import type { ComponentType } from 'react';
@@ -22,6 +23,8 @@ export interface PluginDef {
   Panel?: ComponentType;
   /** Canvas 안에 그려질 것(three 오브젝트, 조명 조작 등) */
   Scene?: ComponentType;
+  /** 캔버스 위에 겹쳐 그릴 HTML(absolute 컨테이너 안). 발표 카드·범례 등. */
+  Overlay?: ComponentType;
 }
 
 export type PluginInput = Partial<PluginDef> & Pick<PluginDef, 'id' | 'title'>;

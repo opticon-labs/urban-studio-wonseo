@@ -92,3 +92,14 @@ describe('plugin defaults', () => {
     expect(touched.disabledPlugins).not.toContain('example');
   });
 });
+
+describe('presenting', () => {
+  test('setPresenting 은 scene 을 건드리지 않고 dirty 도 바꾸지 않는다', () => {
+    const st = useSceneStore.getState();
+    expect(st.presenting).toBe(false);
+    st.setPresenting(true);
+    expect(useSceneStore.getState().presenting).toBe(true);
+    expect(useSceneStore.getState().dirty).toBe(false);
+    useSceneStore.getState().setPresenting(false);
+  });
+});

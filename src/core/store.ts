@@ -3,6 +3,7 @@
  * 플러그인은 이 스토어를 직접 쓰기보다 src/core/hooks 의 훅을 쓰는 걸 권장.
  */
 import { create } from 'zustand';
+import { parsePresentFlag } from '@/plugins/present/present';
 import type { TerrainGrid } from '@/shared/terrain';
 import {
   emptyScene,
@@ -49,6 +50,8 @@ export interface SceneState {
   screenshot: (() => Promise<Blob>) | null;
   /** 기즈모 드래그 중에는 지형 클릭으로 선택이 풀리지 않게 */
   gizmoDragging: boolean;
+  /** 발표 모드(`?present`). 헤더·사이드바를 숨기고 플러그인 Overlay 만 보인다. */
+  presenting: boolean;
   /** Canvas 안 조각별 오류(키: `model:<id>` 또는 `plugin:<id>`). 페이지는 살아 있고 패널에 안내만 띄운다. */
   sceneErrors: Record<string, string>;
 
@@ -78,6 +81,7 @@ export interface SceneState {
   setScreenshot(fn: (() => Promise<Blob>) | null): void;
   setGizmoDragging(on: boolean): void;
   setSceneError(key: string, message: string | null): void;
+  setPresenting(on: boolean): void;
 }
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
@@ -102,6 +106,7 @@ export const useSceneStore = create<SceneState>((set) => {
     camera: null,
     screenshot: null,
     gizmoDragging: false,
+    presenting: parsePresentFlag(globalThis.location?.search ?? ''),
     sceneErrors: {},
 
     setSiteData: (site, data, terrain) => set({ site, data, terrain, loadError: null }),
@@ -172,6 +177,7 @@ export const useSceneStore = create<SceneState>((set) => {
         if (message) next[key] = message; else delete next[key];
         return { sceneErrors: next };
       }),
+    setPresenting: (presenting) => set({ presenting }),
   };
 });
 

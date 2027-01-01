@@ -2,12 +2,15 @@
  * 개발 서버 전용 API. 브라우저 편집 결과를 저장소 파일로 쓴다.
  *   POST /__dev/scene   (JSON 본문)                → public/scene.json
  *   POST /__dev/models  (바이너리, x-file-name 헤더) → public/models/<파일>
+ *   POST /__dev/presentation (JSON 본문, 검증 통과 시)  → public/presentation.json
  * 배포 빌드에는 포함되지 않는다.
  */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
+import { validatePresentation } from '../src/shared/presentation';
+import type { Bookmark } from '../src/shared/types';
 
 export const MAX_MODEL_BYTES = 25 * 1024 * 1024;
 
@@ -22,6 +25,27 @@ export function handleSceneSave(body: string, publicDir: string): DevResult {
   mkdirSync(publicDir, { recursive: true });
   writeFileSync(join(publicDir, 'scene.json'), JSON.stringify(scene, null, 2) + '\n');
   return { status: 200, message: 'scene.json 저장됨' };
+}
+
+/** public/scene.json 의 북마크(없거나 깨졌으면 빈 배열). presentation 의 bookmark 참조 검사용. */
+function readBookmarks(publicDir: string): Bookmark[] {
+  try {
+    const scene = JSON.parse(readFileSync(join(publicDir, 'scene.json'), 'utf-8')) as { bookmarks?: Bookmark[] };
+    return Array.isArray(scene.bookmarks) ? scene.bookmarks : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 발표 문서 저장. 규칙(src/shared/presentation.ts)에 어긋나면 400 과 오류 목록을 돌려주고 쓰지 않는다. */
+export function handlePresentationSave(body: string, publicDir: string): DevResult {
+  let doc: unknown;
+  try { doc = JSON.parse(body); } catch { return { status: 400, message: 'presentation JSON 을 해석할 수 없습니다.' }; }
+  const errors = validatePresentation(doc, readBookmarks(publicDir));
+  if (errors.length > 0) return { status: 400, message: errors.join('\n') };
+  mkdirSync(publicDir, { recursive: true });
+  writeFileSync(join(publicDir, 'presentation.json'), JSON.stringify(doc, null, 2) + '\n');
+  return { status: 200, message: 'presentation.json 저장됨' };
 }
 
 /** 금지 문자만 바꾸고(한글·공백·괄호 유지) 중복이면 -2, -3 … 접미. */
@@ -77,6 +101,7 @@ export function devApiPlugin(): Plugin {
         try {
           const body = await readBody(req);
           if (req.url === '/__dev/scene') return send(res, handleSceneSave(body.toString('utf-8'), publicDir));
+          if (req.url === '/__dev/presentation') return send(res, handlePresentationSave(body.toString('utf-8'), publicDir));
           if (req.url === '/__dev/models') {
             const name = decodeURIComponent(String(req.headers['x-file-name'] ?? 'model.glb'));
             return send(res, handleModelUpload(name, body, publicDir));

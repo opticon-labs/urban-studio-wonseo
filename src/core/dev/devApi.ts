@@ -1,5 +1,6 @@
 /** 개발 서버의 /__dev API 클라이언트. 배포 빌드에서는 호출하면 예외. */
 import type { SceneFile } from '@/shared/types';
+import type { PresentationFile } from '@/shared/presentation';
 import { isDev } from '@/core/store';
 
 async function post(url: string, body: BodyInit, headers: Record<string, string> = {}) {
@@ -13,6 +14,9 @@ async function post(url: string, body: BodyInit, headers: Record<string, string>
 export const devApi = {
   async saveScene(scene: SceneFile): Promise<void> {
     await post('/__dev/scene', JSON.stringify(scene), { 'Content-Type': 'application/json' });
+  },
+  async savePresentation(doc: PresentationFile): Promise<void> {
+    await post('/__dev/presentation', JSON.stringify(doc), { 'Content-Type': 'application/json' });
   },
   async uploadModel(file: File): Promise<{ file: string }> {
     const r = await post('/__dev/models', await file.arrayBuffer(), {

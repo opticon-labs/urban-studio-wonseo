@@ -12,6 +12,7 @@ import { DemolishedPanel } from '@/core/panels/DemolishedPanel';
 import { PluginsPanel } from '@/core/panels/PluginsPanel';
 import { PluginPanels } from '@/plugins/PluginPanels';
 import { PluginScenes } from '@/plugins/PluginScenes';
+import { PluginOverlays } from '@/plugins/PluginOverlays';
 import { ScreenshotBridge } from '@/core/scene/ScreenshotBridge';
 import { loadScene, loadSite } from '@/core/loaders/loadSite';
 import { useSceneStore } from '@/core/store';
@@ -19,6 +20,7 @@ import { useSceneStore } from '@/core/store';
 export default function App() {
   const loadError = useSceneStore((s) => s.loadError);
   const site = useSceneStore((s) => s.site);
+  const presenting = useSceneStore((s) => s.presenting);
 
   useEffect(() => {
     void loadSite();
@@ -27,6 +29,7 @@ export default function App() {
 
   return (
     <AppShell
+      chrome={!presenting}
       toolbar={<SaveControls />}
       sidebar={
         <>
@@ -51,6 +54,7 @@ export default function App() {
             <PluginScenes />
             <ScreenshotBridge />
           </SceneRoot>
+          <PluginOverlays />
           {!site && <div className="absolute inset-0 flex items-center justify-center text-slate-500">대상지 불러오는 중…</div>}
         </ModelDropZone>
       )}
