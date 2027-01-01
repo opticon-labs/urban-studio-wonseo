@@ -15,7 +15,9 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "import": "tsx scripts/import-site.ts",
-    "export-rhino": "tsx scripts/export-rhino.ts"
+    "export-rhino": "tsx scripts/export-rhino.ts",
+    "check": "npm run typecheck && npm test && npm run check:site",
+    "check:site": "tsx scripts/check-site.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

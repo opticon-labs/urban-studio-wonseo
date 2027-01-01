@@ -23,7 +23,7 @@ export function PlaceDialog({ fileName, warning, onConfirm, onCancel }: {
           <input type="radio" checked={mode === 'camera'} onChange={() => setMode('camera')} className="mt-1 accent-blue-600" />
           <span><b>카메라 앞 지면에 놓기</b><br /><span className="text-xs text-slate-500">모델 바닥 중심을 원점으로 모델링했다면 이걸 고르고, 나중에 기즈모로 옮기세요.</span></span>
         </label>
-        {warn && <p className="mb-3 rounded bg-amber-50 border border-amber-300 p-2 text-xs text-amber-800">⚠ {warn}</p>}
+        {warn && <p className="mb-3 rounded bg-amber-50 border border-amber-300 p-2 text-xs text-amber-800">{warn}</p>}
         <div className="flex justify-end gap-2">
           <Button onClick={onCancel}>취소</Button>
           <Button variant="primary" onClick={() => onConfirm(mode)}>배치</Button>

@@ -26,7 +26,7 @@ export function LayersPanel() {
           {site.terrain.flat && ' (평지)'}
         </p>
       )}
-      {site?.warnings.map((w) => <p key={w} className="text-xs text-amber-700">⚠ {w}</p>)}
+      {site?.warnings.map((w) => <p key={w} className="text-xs text-amber-700">{w}</p>)}
     </Section>
   );
 }
