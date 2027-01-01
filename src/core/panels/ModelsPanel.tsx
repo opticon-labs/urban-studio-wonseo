@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Section } from '@/ui/Section';
 import { Button } from '@/ui/Button';
+import { Slider } from '@/ui/Slider';
 import { isDev, useSceneStore } from '@/core/store';
 import { useTerrainHeight } from '@/core/hooks/useTerrainHeight';
 import { getModelBounds } from '@/core/scene/PlacedModels';
-import { groundModel } from '@/core/editor/placement';
+import { groundModel, yawDegrees } from '@/core/editor/placement';
 
 /** 배치된 모델 목록: 선택·이름 변경·표시·복제·삭제·지면에 놓기 */
 export function ModelsPanel() {
@@ -48,6 +49,16 @@ export function ModelsPanel() {
                 <div className="tabular-nums">
                   위치 x {m.position[0].toFixed(1)} · y {m.position[1].toFixed(1)} · z {m.position[2].toFixed(1)} · 회전 {((m.rotationY * 180) / Math.PI).toFixed(0)}° · 크기 ×{m.scale.toFixed(2)}
                 </div>
+                {isDev && (
+                  <Slider
+                    label="회전 (기즈모 E 로도 가능)"
+                    value={yawDegrees(m.rotationY)}
+                    min={-180}
+                    max={180}
+                    onChange={(d) => updateModel(m.id, { rotationY: (d * Math.PI) / 180 })}
+                    format={(v) => `${v}°`}
+                  />
+                )}
                 {isDev && (
                   <div className="flex flex-wrap gap-1">
                     <Button size="sm" onClick={() => updateModel(m.id, groundModel(m, heightAt, getModelBounds(m.id)?.min.y ?? 0))}>지면에 놓기</Button>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
-import { Box3, Group, Mesh, type Object3D } from 'three';
+import { Box3, Euler, Group, Mesh, type Object3D } from 'three';
 import { useSceneStore } from '@/core/store';
 import type { PlacedModel } from '@/shared/types';
 import { modelUrl } from '@/core/geo/coords';
@@ -30,7 +30,7 @@ function PlacedModelMesh({ model }: { model: PlacedModel }) {
     <group
       ref={(g: Group | null) => { if (g) objects.set(model.id, g); else objects.delete(model.id); }}
       position={model.position}
-      rotation={[0, model.rotationY, 0]}
+      rotation={new Euler(0, model.rotationY, 0, 'YXZ')}
       scale={model.scale}
       visible={model.visible}
       onClick={(e) => { if (!isClick(e)) return; e.stopPropagation(); select(model.id); }}

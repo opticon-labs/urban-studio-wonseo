@@ -1,5 +1,5 @@
 /** GLB 드롭 시 초기 위치 결정과 "지면에 놓기" 계산. 순수 함수. */
-import type { Box3 } from 'three';
+import { Euler, type Box3, type Quaternion } from 'three';
 import type { BBox, PlacedModel, Vec3 } from '@/shared/types';
 
 export type PlacementMode = 'asIs' | 'camera';
@@ -29,4 +29,18 @@ export function decidePlacement(
 export function groundModel(model: PlacedModel, terrainHeightAt: (x: number, z: number) => number, boundsMinY: number): PlacedModel {
   const [x, , z] = model.position;
   return { ...model, position: [x, terrainHeightAt(x, z) - boundsMinY * model.scale, z] };
+}
+
+/**
+ * 쿼터니언에서 수직축(Y) 회전각(rad, -π~π)을 읽는다.
+ * three 기본 오일러 순서(XYZ)의 rotation.y 는 ±90° 를 넘으면 x·z 가 180° 로 뒤집히며 값이 어긋나므로 YXZ 순서로 읽는다.
+ */
+export function yawOf(q: Quaternion): number {
+  return new Euler().setFromQuaternion(q, 'YXZ').y;
+}
+
+/** 라디안 → 슬라이더용 정수 각도(-180~180). */
+export function yawDegrees(rad: number): number {
+  const d = Math.round((rad * 180) / Math.PI);
+  return ((((d + 180) % 360) + 360) % 360) - 180;
 }
