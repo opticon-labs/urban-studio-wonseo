@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers(Git 연결) 배포 설정. Pages 로 연결한 경우에는 무시됩니다.
+  // 빌드 명령 npm run build → dist 폴더를 정적 자산으로 서빙.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "urban-studio-wonseo",
+  "compatibility_date": "2027-01-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
