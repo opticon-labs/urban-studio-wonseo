@@ -3,14 +3,14 @@
   "models": [
     {
       "id": "house01",
-      "name": "원서동 주택 수리안 (임시: 파빌리온 모델)",
-      "file": "models/wonseo-pavilion.glb",
+      "name": "원서동 주택 수리안",
+      "file": "models/wonseo-house.glb",
       "position": [
-        0.34,
+        -0.336893918881934,
         55,
-        0.49
+        -0.09880449916317247
       ],
-      "rotationY": 0,
+      "rotationY": 1.6199677963150771,
       "scale": 1,
       "visible": true
     }
@@ -76,7 +76,9 @@
       ]
     }
   ],
-  "disabledPlugins": [],
+  "disabledPlugins": [
+    "example"
+  ],
   "plugins": {
     "catchment": {
       "radius": 300
