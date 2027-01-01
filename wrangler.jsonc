@@ -1,6 +1,7 @@
 {
-  // Cloudflare Workers(Git 연결) 배포 설정. Pages 로 연결한 경우에는 무시됩니다.
-  // 빌드 명령 npm run build → dist 폴더를 정적 자산으로 서빙.
+  // Cloudflare 배포 설정. Workers & Pages 에서 Git 저장소를 연결하면 Workers 프로젝트가 만들어지고,
+  // 빌드 명령 npm run build 의 결과 dist 폴더를 정적 자산으로 서빙합니다.
+  // name 은 Cloudflare 에서 만든 프로젝트(Worker) 이름과 같아야 합니다.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "urban-studio-wonseo",
   "compatibility_date": "2027-01-01",

@@ -6,7 +6,7 @@
 ## 1. 한 줄 요약
 
 수치지도 SHP → (`scripts/import-site.ts`) → `public/data/*.json` + `terrain.bin` → React/three.js 앱이 3D 로 렌더 →
-학생이 GLB 를 드롭·배치·저장(`public/scene.json`) → 발표 장을 저장(`public/presentation.json`, `?present` 로 발표) → `vite build` → Cloudflare Pages 정적 배포.
+학생이 GLB 를 드롭·배치·저장(`public/scene.json`) → 발표 장을 저장(`public/presentation.json`, `?present` 로 발표) → `vite build` → Cloudflare(Workers & Pages, `wrangler.jsonc`) 정적 배포.
 
 ## 2. 구조
 
@@ -35,6 +35,7 @@ src/
   ui/                   Button, Slider, Toggle, Select, Section, Panel, AppShell (Tailwind v4)
 tests/                  vitest (node 환경). 픽스처: tests/fixtures/shp, tests/fixtures/box.glb
 public/data/            변환 결과(샘플 포함, 커밋됨)   public/models/  GLB   public/scene.json  씬 상태   public/presentation.json  발표 장
+wrangler.jsonc          Cloudflare 배포 설정(dist 서빙). name 은 Cloudflare 프로젝트(Worker) 이름과 같게
 ```
 
 ## 3. 명령
@@ -135,7 +136,7 @@ export default definePlugin({ id: 'myplugin', title: '내 플러그인', order: 
 - **발표 글**: 장 하나 = 화면에서 확인되는 사실 하나. 숫자는 단위와 함께(`반경 300 m 안 건물 42동`). 금지어 — 혁신적·획기적·스마트·시너지·최적의·차별화·미래지향·다양한·효율적인·아름다운. 제목 20자·본문 120자.
 - **`src/core` 수정은 최소화**: 기능 추가는 플러그인으로. core 를 고쳐야 한다면 이유를 커밋 메시지에 적고 관련 테스트를 추가.
 - **외부 네트워크 리소스 금지**: CDN 스크립트·외부 타일·외부 폰트 로드 금지. 모든 자산은 `public/` 에(오프라인 발표·Cloudflare 정적 배포 전제).
-- **파일 크기**: `public/models/*.glb` 와 `public/data/*` 각 파일 **25 MiB 이하**(Cloudflare Pages 단일 파일 제한). 초과 시 `--radius`·`--res` 조정 또는 텍스처 축소.
+- **파일 크기**: `public/models/*.glb` 와 `public/data/*` 각 파일 **25 MiB 이하**(Cloudflare 정적 자산 단일 파일 제한). 초과 시 `--radius`·`--res` 조정 또는 텍스처 축소.
 - **좌표**: 위 §4 규칙 외의 좌표 변환(재투영 등)을 새로 넣지 말 것.
 - **의존성 추가는 신중히**: 꼭 필요하면 `npm i` 후 `package-lock.json` 을 함께 커밋.
 - **테스트**: `tests/` 에 vitest. 순수 로직은 `tests/**`, React 컴포넌트는 가능한 한 로직을 훅/함수로 빼서 테스트(`tests/plugins/tour.test.ts` 참고).

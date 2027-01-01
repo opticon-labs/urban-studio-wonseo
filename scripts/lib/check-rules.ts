@@ -59,7 +59,7 @@ export function checkExternalUrls(file: string, content: string): Problem[] {
   return out;
 }
 
-/** 파일 크기 규칙: Cloudflare Pages 단일 파일 25 MiB */
+/** 파일 크기 규칙: Cloudflare 정적 자산 단일 파일 25 MiB */
 export function checkSizes(entries: { file: string; bytes: number }[]): Problem[] {
   return entries
     .filter((e) => e.bytes > MAX_FILE_BYTES)

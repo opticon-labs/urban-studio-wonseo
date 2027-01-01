@@ -169,7 +169,7 @@ git commit -m "내 대상지와 모델"
 git push
 ```
 
-GitHub에 올라가면 **Cloudflare Pages** 에 저장소를 연결합니다. 설정값은 단 세 개: 빌드 `npm run build`, 출력 `dist`, 환경변수 `NODE_VERSION=22`.
+GitHub에 올라가면 **Cloudflare(Workers & Pages)** 에 저장소를 연결합니다. 설정값은 단 세 개: 프로젝트 이름(저장소 이름과 같게, `wrangler.jsonc` 의 `name` 도 같게), 빌드 `npm run build`, 배포 `npx wrangler deploy`(기본값).
 자세한 순서: **[docs/deploy-guide.md](docs/deploy-guide.md)**
 
 이후에는 `git push` 할 때마다 자동으로 다시 배포됩니다. 발표는 그 URL 뒤에 `?present` 를 붙여 열면 됩니다.
@@ -189,7 +189,7 @@ GitHub에 올라가면 **Cloudflare Pages** 에 저장소를 연결합니다. �
 | 모델 섹션에 노란 "불러올 수 없습니다" 안내 | GLB 파일을 지웠거나 이름을 바꿈. 모델을 삭제하고 다시 드롭하거나 파일을 `public/models/` 에 되돌리기 |
 | 원점 위도·경도가 이상함(바다 등) | `--center` 순서가 경도,위도로 바뀌지 않았는지 |
 | 배포 페이지에서 저장이 안 됨 | 정상입니다. 로컬에서 저장 → `git push` |
-| Cloudflare 빌드 실패 | 환경변수 `NODE_VERSION=22` 확인, 로컬에서 `npm run build` 가 되는지 |
+| Cloudflare 빌드 실패 / "활성화된 URL 없음" | `wrangler.jsonc` 의 `name` 이 Cloudflare 프로젝트 이름과 같은지, 로컬에서 `npm run build` 가 되는지 |
 
 검사 명령 (ChatGPT가 고친 뒤 꼭 돌려 보세요):
 

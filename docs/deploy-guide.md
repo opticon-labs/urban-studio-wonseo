@@ -1,6 +1,8 @@
-# 배포: GitHub → Cloudflare Pages
+# 배포: GitHub → Cloudflare
 
-목표: `git push` 할 때마다 `https://urban-studio-<이름>.pages.dev` 가 자동으로 갱신되게 만들기. 10분이면 됩니다. 비용 없음.
+목표: `git push` 할 때마다 `https://urban-studio-<이름>.<계정>.workers.dev` 가 자동으로 갱신되게 만들기. 10분이면 됩니다. 비용 없음.
+
+> 2027-01 기준 Cloudflare 대시보드는 Pages 와 Workers 가 **Workers & Pages** 한 탭으로 합쳐져 있고, Git 저장소를 연결하면 **Workers** 프로젝트가 만들어집니다. 그래서 저장소 루트에 `wrangler.jsonc`(빌드 결과 `dist` 를 그대로 서빙하라는 설정)가 들어 있습니다. 이 파일이 없으면 빌드는 성공해도 "활성화된 URL 없음" 으로 남습니다.
 
 ## 1. GitHub 에 올리기
 
@@ -18,25 +20,26 @@ git push
 
 GitHub 저장소 **Actions** 탭에 초록 체크가 뜨면 테스트·빌드가 Windows/Mac 양쪽에서 통과한 것입니다. 빨간 X 면 클릭해서 로그를 ChatGPT 에 붙여넣으세요.
 
-## 2. Cloudflare Pages 연결
+## 2. Cloudflare 연결 (한 번만)
 
-1. https://dash.cloudflare.com 가입·로그인(무료).
-2. 왼쪽 **Workers & Pages → Create → Pages → Connect to Git**.
-3. GitHub 연결 승인 → 내 저장소 선택 → **Begin setup**.
-4. 빌드 설정:
+1. https://dash.cloudflare.com 가입·로그인(무료). GitHub 와 같은 메일이면 연결이 쉽습니다.
+2. 왼쪽 **컴퓨트 → Workers & Pages** → **만들기(Create)** → **Git 저장소 가져오기(Import a repository)**.
+3. GitHub 연결 승인 → 내 저장소 선택.
+4. 설정:
 
 | 항목 | 값 |
 |---|---|
-| Project name | `urban-studio-<이름>` (URL 이 됨) |
-| Production branch | `main` (또는 `master`, 저장소 기본 브랜치) |
-| Framework preset | **Vite** (없으면 None) |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| **Environment variables** → Add | `NODE_VERSION` = `22` |
+| 프로젝트(Worker) 이름 | 저장소 이름과 같게, 예 `urban-studio-<이름>` (주소가 됨) |
+| 프로덕션 분기 | `main` (저장소 기본 브랜치) |
+| 빌드 명령 | `npm run build` |
+| 배포 명령 | `npx wrangler deploy` (기본값 그대로) |
+| 루트 디렉터리 | `/` |
 
-5. **Save and Deploy**. 2~3분 뒤 `https://urban-studio-<이름>.pages.dev` 가 열립니다.
+   환경변수는 필요 없습니다.
+5. 저장소의 **`wrangler.jsonc` 에서 `name` 을 4번의 프로젝트 이름과 같게** 고치고 커밋·푸시합니다. Cloudflare 는 이 `name` 으로 어느 Worker 에 배포할지 정하므로, 다르면 엉뚱한 곳에 배포되거나 실패합니다.
+6. 1~2분 뒤 프로젝트의 **도메인** 탭에 `https://urban-studio-<이름>.<계정>.workers.dev` 가 뜹니다. "활성화된 URL 없음" 이면 5번을 다시 확인하세요.
 
-> `NODE_VERSION=22` 를 빠뜨리면 오래된 Node 로 빌드해 실패합니다. 실패하면 **Settings → Environment variables** 에서 추가 후 **Deployments → Retry**.
+> 빌드 로그는 프로젝트의 **빌드** 탭(또는 GitHub 커밋 옆의 체크 표시)에서 봅니다. 빨간 X 면 로그를 ChatGPT 에 붙여넣으세요.
 
 ## 3. 이후 작업 흐름
 
@@ -57,7 +60,8 @@ Rhino 수정 → GLB 재내보내기 → npm run dev 에서 드롭·배치·저�
 
 | 증상 | 조치 |
 |---|---|
-| 빌드 로그에 `Node.js version` 관련 오류 | 환경변수 `NODE_VERSION=22` |
+| 빌드는 성공했는데 "활성화된 URL 없음" | `wrangler.jsonc` 의 `name` 이 Cloudflare 프로젝트 이름과 같은지, 파일이 커밋·푸시됐는지 |
+| 빌드 로그에 `Node.js version` 관련 오류 | 프로젝트 **설정 → 변수 및 비밀** 에 `NODE_VERSION` = `22` 추가 후 다시 배포 |
 | 빌드는 됐는데 화면이 빈 페이지 | 브라우저 F12 Console 확인. 보통 `public/data/site.json` 이 커밋되지 않은 경우 |
 | 배포에서 모델 섹션에 노란 "불러올 수 없습니다" 안내 | `public/models/*.glb` 가 커밋·푸시됐는지 (`git status`) |
 | `File too large` | GLB 25 MB 초과 → docs/rhino-export.md §5 |
