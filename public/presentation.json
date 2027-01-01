@@ -1,42 +1,12 @@
 {
   "version": 1,
-  "title": "왕십리 샘플 발표",
+  "title": "원서동 135-99 단독주택 수리 (초안)",
   "steps": [
-    {
-      "id": "s1",
-      "title": "대상지 전체",
-      "body": "왕십리역 남측. 샘플 박스가 선 자리(지우고 내 모델을 넣으세요).",
-      "view": {
-        "position": [
-          500,
-          450,
-          500
-        ],
-        "target": [
-          0,
-          0,
-          0
-        ]
-      },
-      "compare": "after"
-    },
-    {
-      "id": "s2",
-      "title": "현황 (전)",
-      "body": "전/후의 \"전\". 내 모델이 숨고 철거한 건물이 되살아난다. 단축키 B.",
-      "view": {
-        "position": [
-          266.30455207285996,
-          16.761937099616375,
-          -794.5444751616675
-        ],
-        "target": [
-          0,
-          0,
-          0
-        ]
-      },
-      "compare": "before"
-    }
+    { "id": "s1", "title": "대상지 · 원서동", "body": "창덕궁 서측 담장 아래 경사지. 반경 300 m 안 건물 1,056동, 대부분 2~4층 주택.", "bookmark": "bm-site", "compare": "before" },
+    { "id": "s2", "title": "진입 골목", "body": "창덕궁3나길, 폭 2~4 m 콘크리트 포장. 차가 못 들어오는 보행 골목.", "bookmark": "bm-street", "compare": "before" },
+    { "id": "s3", "title": "현황 주택", "body": "2층 일반주택, 바닥 약 7×13 m, 지반 55 m. 남측 마당이 골목에 면한다.", "bookmark": "bm-eye", "compare": "before" },
+    { "id": "s4", "title": "수리안 (임시 모델)", "body": "같은 자리, 같은 눈높이. 현 주택을 철거하고 새 모델을 놓았다. (Rhino 모델로 교체 예정)", "bookmark": "bm-eye", "compare": "after" },
+    { "id": "s5", "title": "전/후 · 골목에서", "body": "같은 카메라. B 키로 전/후를 바꿔 골목 폭과 담장 높이의 차이를 본다.", "bookmark": "bm-street", "compare": "after" },
+    { "id": "s6", "title": "동지 15시 그림자", "body": "12월 21일 15시. 북측 이웃집 마당에 드는 그림자 범위.", "bookmark": "bm-top", "compare": "after", "sun": { "date": "2027-12-21", "hour": 15 } }
   ]
 }
