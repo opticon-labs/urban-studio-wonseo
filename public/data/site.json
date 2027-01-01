@@ -1,34 +1,40 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-25T15:13:16.824Z",
+  "generatedAt": "2027-01-01T11:51:32.919Z",
   "sources": [
-    "(B010)수치지도_37705072_2025_00000618928280"
+    "(B010)수치지도_376082028_2025_00000661951372",
+    "(B010)수치지도_376082029_2025_00000375581651",
+    "(B010)수치지도_376082038_2025_00000474752535",
+    "(B010)수치지도_376082039_2025_00000515301816",
+    "(B010)수치지도_376082047_2025_00000671450118",
+    "(B010)수치지도_376082048_2025_00000178789496",
+    "(B010)수치지도_376082049_2025_00000878142503"
   ],
   "crs": {
-    "wkt": "PROJCS[\"Korea_2000_Central_Belt_2010\",GEOGCS[\"GCS_Korea 2000\",DATUM[\"D_Korea_2000\",SPHEROID[\"GRS_1980\",6378137,298.257222101]],PRIMEM[\"Greenwich\",0],UNIT[\"Degree\",0.017453292519943295]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",38],PARAMETER[\"central_meridian\",127],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",200000],PARAMETER[\"false_northing\",600000],UNIT[\"Meter\",1]]"
+    "wkt": "PROJCS[\"Korea_2000_Central_Belt_2010\",GEOGCS[\"GCS_Korea_2000\",DATUM[\"D_Korea_2000\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"False_Easting\",200000.0],PARAMETER[\"False_Northing\",600000.0],PARAMETER[\"Central_Meridian\",127.0],PARAMETER[\"Scale_Factor\",1.0],PARAMETER[\"Latitude_Of_Origin\",38.0],UNIT[\"Meter\",1.0]]"
   },
   "origin": {
-    "E": 203313,
-    "N": 551441,
-    "lat": 37.56249539606408,
-    "lon": 127.03749786497667
+    "E": 198970,
+    "N": 553470,
+    "lat": 37.580781966805624,
+    "lon": 126.9883391952882
   },
   "bbox": {
-    "minX": -500,
-    "minY": -500,
-    "maxX": 500,
-    "maxY": 500
+    "minX": -736.6719999999914,
+    "minY": -641.777999999933,
+    "maxX": 588.375,
+    "maxY": 800
   },
   "floorHeight": 3.5,
   "terrain": {
     "file": "terrain.bin",
-    "originX": -500,
-    "originY": -500,
-    "cols": 501,
-    "rows": 501,
+    "originX": -736.6719999999914,
+    "originY": -641.777999999933,
+    "cols": 664,
+    "rows": 722,
     "res": 2,
-    "minZ": 13.552618980407715,
-    "maxZ": 35,
+    "minZ": 26.850000381469727,
+    "maxZ": 110,
     "flat": false
   },
   "layers": {
@@ -39,11 +45,11 @@
     "contours": "contours.json"
   },
   "counts": {
-    "buildings": 2411,
-    "roads": 891,
-    "water": 1,
+    "buildings": 2892,
+    "roads": 998,
+    "water": 23,
     "parcels": 0,
-    "contours": 150
+    "contours": 389
   },
   "warnings": []
 }
